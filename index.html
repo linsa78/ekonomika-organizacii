@@ -1,1 +1,660 @@
-PLACEHOLDER_WILL_FAIL
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Экономика организации — подготовка к экзамену</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c1210;
+      --card: #151c19;
+      --card-hover: #1a2420;
+      --text: #e8f0ec;
+      --muted: #8aa399;
+      --accent: #10b981;
+      --accent-dim: #0d9668;
+      --accent-bg: rgba(16, 185, 129, 0.15);
+      --border: #24302b;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 18, 16, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subject-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 3px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .screen { display: none; max-width: 820px; margin: 0 auto; padding: 20px 16px 100px; }
+    .screen.active { display: block; }
+
+    .study-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .study-header h2 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .hide-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hide-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .point {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      transition: background 0.15s;
+    }
+
+    .point:hover { background: var(--card-hover); }
+
+    .q {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .a {
+      color: var(--text);
+      font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+
+    .a.hidden { display: none; }
+
+    .num {
+      display: inline-block;
+      min-width: 28px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .cards-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 70vh;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .progress {
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .card-container {
+      width: 100%;
+      max-width: 420px;
+      perspective: 1000px;
+      touch-action: pan-y;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 280px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.25s ease, opacity 0.25s, box-shadow 0.2s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      position: relative;
+    }
+
+    .flashcard:active { cursor: grabbing; }
+
+    .flashcard.swipe-left {
+      transform: translateX(-120%) rotate(-12deg);
+      opacity: 0;
+    }
+
+    .flashcard.swipe-right {
+      transform: translateX(120%) rotate(12deg);
+      opacity: 0;
+    }
+
+    .card-q {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .card-hint {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .action-btn:active { transform: scale(0.97); }
+
+    .btn-no {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-yes {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .swipe-hint {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .swipe-hint b { color: var(--text); }
+
+    .done-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .done-screen h2 { font-size: 24px; margin-bottom: 12px; }
+    .done-screen p { color: var(--muted); margin-bottom: 24px; }
+
+    .restart-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stat-num.yes { color: var(--success); }
+    .stat-num.no { color: var(--danger); }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 10px 12px;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+
+      .subject-title {
+        font-size: 13px;
+        max-width: 42%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .subject-title span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .tabs {
+        flex-shrink: 0;
+      }
+
+      .tab {
+        padding: 7px 12px;
+        font-size: 13px;
+      }
+
+      .screen {
+        padding: 16px 12px 120px;
+      }
+
+      .study-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .study-header h2 {
+        font-size: 18px;
+      }
+
+      .hide-btn {
+        width: 100%;
+        text-align: center;
+        padding: 12px;
+        font-size: 14px;
+      }
+
+      .point {
+        padding: 14px 14px;
+        margin-bottom: 10px;
+        border-radius: 12px;
+      }
+
+      .q {
+        font-size: 14.5px;
+        margin-bottom: 8px;
+        line-height: 1.4;
+      }
+
+      .a {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .num {
+        min-width: 24px;
+      }
+
+      .card-q {
+        font-size: 16px;
+      }
+
+      .flashcard {
+        min-height: 260px;
+        padding: 24px 18px;
+        border-radius: 16px;
+      }
+
+      .card-actions {
+        gap: 12px;
+        padding: 0 4px;
+      }
+
+      .action-btn {
+        padding: 16px 12px;
+        font-size: 15px;
+        border-radius: 14px;
+      }
+
+      .cards-wrap {
+        min-height: 65vh;
+        gap: 20px;
+        padding-bottom: 20px;
+      }
+
+      .swipe-hint {
+        font-size: 12px;
+        padding: 0 12px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .subject-title {
+        font-size: 12px;
+        max-width: 38%;
+      }
+
+      .tab {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .q {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="subject-title">
+        <span class="dot"></span>
+        <span>Экономика организации</span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="study" onclick="switchTab('study')">Учить</button>
+        <button class="tab" data-tab="cards" onclick="switchTab('cards')">Карточки</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="studyScreen" class="screen active">
+    <div class="study-header">
+      <h2>Вопросы к экзамену <span style="color:var(--muted);font-weight:400;font-size:15px">(55)</span></h2>
+      <button class="hide-btn" id="hideBtn" onclick="toggleHide()">Скрыть ответы</button>
+    </div>
+    <div id="studyContent"></div>
+  </div>
+
+  <div id="cardsScreen" class="screen">
+    <div class="cards-wrap" id="cardsWrap">
+      <div class="progress" id="progress">1 / 55</div>
+      <div class="card-container">
+        <div class="flashcard" id="flashcard">
+          <div class="card-q" id="cardQ"></div>
+          <div class="card-hint">Нажми, чтобы увидеть ответ</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="action-btn btn-no" onclick="answer(false)">Не знал</button>
+        <button class="action-btn btn-yes" onclick="answer(true)">Знал</button>
+      </div>
+      <div class="swipe-hint">Свайп <b>влево</b> — не знал · Свайп <b>вправо</b> — знал</div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    let hideAnswers = false;
+    let currentIndex = 0;
+    let known = 0;
+    let unknown = 0;
+    let cardOrder = [];
+    let showingAnswer = false;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(tab === 'study' ? 'studyScreen' : 'cardsScreen').classList.add('active');
+      if (tab === 'cards') initCards();
+    }
+
+    function toggleHide() {
+      hideAnswers = !hideAnswers;
+      document.getElementById('hideBtn').textContent = hideAnswers ? 'Показать ответы' : 'Скрыть ответы';
+      document.querySelectorAll('.a').forEach(el => {
+        el.classList.toggle('hidden', hideAnswers);
+      });
+    }
+
+    function renderStudy() {
+      const container = document.getElementById('studyContent');
+      container.innerHTML = DATA.map((item, i) => `
+        <div class="point">
+          <div class="q"><span class="num">${i + 1}.</span> ${item.q.replace(/^\d+\.\s*/, '')}</div>
+          <div class="a">${item.a}</div>
+        </div>
+      `).join('');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function initCards() {
+      cardOrder = shuffle([...Array(DATA.length).keys()]);
+      currentIndex = 0;
+      known = 0;
+      unknown = 0;
+      showingAnswer = false;
+      document.getElementById('cardsWrap').innerHTML = `
+        <div class="progress" id="progress">1 / ${DATA.length}</div>
+        <div class="card-container">
+          <div class="flashcard" id="flashcard">
+            <div class="card-q" id="cardQ"></div>
+            <div class="card-hint" id="cardHint">Нажми, чтобы увидеть ответ</div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn btn-no" onclick="answer(false)">Не знал</button>
+          <button class="action-btn btn-yes" onclick="answer(true)">Знал</button>
+        </div>
+        <div class="swipe-hint">Свайп <b>влево</b> — не знал · Свайп <b>вправо</b> — знал</div>
+      `;
+      setupSwipe();
+      showCard();
+    }
+
+    function showCard() {
+      if (currentIndex >= cardOrder.length) {
+        showDone();
+        return;
+      }
+      const idx = cardOrder[currentIndex];
+      const item = DATA[idx];
+      const card = document.getElementById('flashcard');
+      const qEl = document.getElementById('cardQ');
+      const hint = document.getElementById('cardHint');
+      if (!card || !qEl) return;
+
+      card.classList.remove('swipe-left', 'swipe-right');
+      card.style.transform = '';
+      card.style.opacity = '1';
+
+      showingAnswer = false;
+      qEl.textContent = item.q.replace(/^\d+\.\s*/, '');
+      if (hint) {
+        hint.style.display = 'block';
+        hint.textContent = 'Нажми, чтобы увидеть ответ';
+      }
+      document.getElementById('progress').textContent = `${currentIndex + 1} / ${DATA.length}`;
+    }
+
+    function toggleCardAnswer() {
+      if (currentIndex >= cardOrder.length) return;
+      const idx = cardOrder[currentIndex];
+      const item = DATA[idx];
+      const qEl = document.getElementById('cardQ');
+      const hint = document.getElementById('cardHint');
+      if (!showingAnswer) {
+        showingAnswer = true;
+        qEl.innerHTML = `<div style="color:var(--accent);font-size:14px;margin-bottom:10px;font-weight:600">Ответ:</div>${item.a.replace(/\n/g, '<br>')}`;
+        if (hint) hint.style.display = 'none';
+      } else {
+        showingAnswer = false;
+        qEl.textContent = item.q.replace(/^\d+\.\s*/, '');
+        if (hint) {
+          hint.style.display = 'block';
+          hint.textContent = 'Нажми, чтобы увидеть ответ';
+        }
+      }
+    }
+
+    function answer(knew) {
+      if (currentIndex >= cardOrder.length) return;
+      if (knew) known++; else unknown++;
+      const card = document.getElementById('flashcard');
+      card.classList.add(knew ? 'swipe-right' : 'swipe-left');
+      setTimeout(() => {
+        currentIndex++;
+        showCard();
+      }, 280);
+    }
+
+    function showDone() {
+      document.getElementById('cardsWrap').innerHTML = `
+        <div class="done-screen">
+          <h2>Готово!</h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-num yes">${known}</div>
+              <div class="stat-label">знал</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num no">${unknown}</div>
+              <div class="stat-label">не знал</div>
+            </div>
+          </div>
+          <p>Пройдено ${DATA.length} вопросов</p>
+          <button class="restart-btn" onclick="initCards()">Ещё раз</button>
+        </div>
+      `;
+    }
+
+    function setupSwipe() {
+      const card = document.getElementById('flashcard');
+      if (!card) return;
+
+      let startX = 0, currentX = 0, dragging = false;
+
+      card.addEventListener('click', (e) => {
+        if (Math.abs(currentX) < 5) toggleCardAnswer();
+      });
+
+      const onStart = (x) => { startX = x; currentX = 0; dragging = true; card.style.transition = 'none'; };
+      const onMove = (x) => {
+        if (!dragging) return;
+        currentX = x - startX;
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.transition = 'transform 0.25s ease, opacity 0.25s';
+        if (currentX < -80) answer(false);
+        else if (currentX > 80) answer(true);
+        else card.style.transform = '';
+        currentX = 0;
+      };
+
+      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchend', onEnd);
+
+      card.addEventListener('mousedown', e => onStart(e.clientX));
+      window.addEventListener('mousemove', e => { if (dragging) onMove(e.clientX); });
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    if (typeof DATA !== 'undefined') renderStudy();
+    else document.addEventListener('DOMContentLoaded', () => { if (typeof DATA !== 'undefined') renderStudy(); });
+  </script>
+</body>
+</html>
